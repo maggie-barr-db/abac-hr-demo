@@ -8,7 +8,10 @@
 --   people_manager  - only rows for people in their reporting line (everyone below them, at any
 --                     depth, plus themselves); internal, confidential, restricted clear;
 --                     highly_restricted masked. Recruiting rows: only their own requisitions.
---   hr_analyst      - default; all rows; only internal clear
+--   hr_analyst      - anyone in the HR group (HR-DBX-HR); all rows; internal and confidential clear;
+--                     restricted and highly_restricted masked
+--   employee        - default for anyone else at the company granted the table; all rows;
+--                     only internal clear
 --
 -- Identity resolves in this order:
 --   1. glb_governance.persona_override  DEMO ONLY. Lets one user switch personas. Anyone who can
@@ -27,7 +30,7 @@
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE TABLE {{catalog}}.glb_governance.persona_override (
   user_name         STRING COMMENT 'Databricks user name (current_user())',
-  persona           STRING COMMENT 'er_legal | hr_trusted | people_manager | hr_analyst',
+  persona           STRING COMMENT 'er_legal | hr_trusted | people_manager | hr_analyst | employee',
   scope_employee_id STRING COMMENT 'For people_manager: the employee whose reporting line to use'
 ) COMMENT 'DEMO ONLY. Persona switch for a single-user workspace. Remove in production.';
 
@@ -41,7 +44,8 @@ RETURN coalesce(
   (SELECT lower(persona) FROM {{catalog}}.glb_governance.persona_override WHERE user_name = current_user() LIMIT 1),
   CASE WHEN is_account_group_member('HR-DBX-ER-LEGAL') THEN 'er_legal'
        WHEN is_account_group_member('HR-DBX-TRUSTED')  THEN 'hr_trusted'
-       ELSE 'hr_analyst' END
+       WHEN is_account_group_member('HR-DBX-HR')       THEN 'hr_analyst'
+       ELSE 'employee' END
 );
 
 -- ----------------------------------------------------------------------------
@@ -90,7 +94,7 @@ RETURN coalesce(
 
 CREATE OR REPLACE FUNCTION {{catalog}}.glb_governance.current_persona()
 RETURNS STRING
-COMMENT 'Resolves the caller''s persona: override (demo), then groups, then manager-by-hierarchy, else hr_analyst'
+COMMENT 'Resolves the caller''s persona: override (demo), then ER/trusted groups, then manager-by-hierarchy, then the HR group (hr_analyst), else employee'
 RETURN coalesce(
   (SELECT lower(persona) FROM {{catalog}}.glb_governance.persona_override WHERE user_name = current_user() LIMIT 1),
   CASE
@@ -99,7 +103,8 @@ RETURN coalesce(
     WHEN EXISTS (SELECT 1 FROM {{catalog}}.glb_governance.reporting_closure
                  WHERE manager_id = {{catalog}}.glb_governance.current_scope_employee()
                    AND report_id <> manager_id) THEN 'people_manager'
-    ELSE 'hr_analyst'
+    WHEN is_account_group_member('HR-DBX-HR')       THEN 'hr_analyst'
+    ELSE 'employee'
   END
 );
 
@@ -127,9 +132,9 @@ RETURN {{catalog}}.glb_governance.current_persona() <> 'people_manager'
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION {{catalog}}.glb_governance.mask_confidential(val VARIANT)
 RETURNS VARIANT
-COMMENT 'Clear for people_manager, hr_trusted, er_legal'
+COMMENT 'Clear for hr_analyst, people_manager, hr_trusted, er_legal. Masked for employee (non-HR).'
 RETURN CASE
-  WHEN {{catalog}}.glb_governance.current_persona() IN ('people_manager', 'hr_trusted', 'er_legal') THEN val
+  WHEN {{catalog}}.glb_governance.current_persona() IN ('hr_analyst', 'people_manager', 'hr_trusted', 'er_legal') THEN val
   WHEN schema_of_variant(val) = 'STRING' THEN '****'::VARIANT
   ELSE NULL::VARIANT
 END;

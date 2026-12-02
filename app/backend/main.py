@@ -25,7 +25,7 @@ WAREHOUSE_ID = os.environ["WAREHOUSE_ID"]
 C = os.environ["DEMO_CATALOG"]
 GOV = f"{C}.glb_governance"
 
-PERSONAS = ["hr_analyst", "people_manager", "hr_trusted", "er_legal"]
+PERSONAS = ["employee", "hr_analyst", "people_manager", "hr_trusted", "er_legal"]
 MANAGERS = ["W00002", "W00030", "W00075"]
 MASK = "****"
 
@@ -206,9 +206,9 @@ def comp(req: Request):
 TIERS = [
     ("internal", "Tier 1 - Internal", "Name, title, department, hire date",
      f"SELECT max(full_name) AS v FROM {C}.glb_silver.employees"),
-    ("confidential", "Tier 2 - Confidential", "Performance rating, review text, training scores",
-     f"SELECT max(rating) AS v FROM {C}.glb_silver.performance"),
-    ("restricted", "Tier 3 - Restricted", "Compensation, home address, date of birth, personal phone",
+    ("confidential", "Tier 2 - Confidential", "Home address, date of birth, personal phone, emergency contact",
+     f"SELECT max(home_address) AS v FROM {C}.glb_silver.employees"),
+    ("restricted", "Tier 3 - Restricted", "Performance rating, review text, compensation",
      f"SELECT CAST(max(base_salary) AS STRING) AS v FROM {C}.tr_silver.compensation"),
     ("highly_restricted", "Tier 4 - Highly restricted", "SSN, bank details, medical leave reason, ER case notes",
      f"SELECT max(ssn) AS v FROM {C}.glb_silver.employees"),

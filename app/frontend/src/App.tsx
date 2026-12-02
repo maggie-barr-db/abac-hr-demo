@@ -3,7 +3,8 @@ import { api, type Row } from "./api";
 
 // ------------------------------------------------------------------ constants
 const PERSONAS: Record<string, { label: string; desc: string }> = {
-  hr_analyst: { label: "HR analyst", desc: "Tier 1 only, all employees" },
+  employee: { label: "Employee (non-HR)", desc: "Tier 1 only, all employees" },
+  hr_analyst: { label: "HR analyst", desc: "Tiers 1-2, all employees" },
   people_manager: { label: "People manager", desc: "Tiers 1-3, own reporting line only" },
   hr_trusted: { label: "HR trusted (HRBP)", desc: "Tiers 1-3, all employees" },
   er_legal: { label: "ER / Legal / Benefits", desc: "All four tiers, all employees" },
@@ -398,7 +399,7 @@ function Directory({ open }: { open: (id: string) => void }) {
       <div className="table">
         <table>
           <thead><tr><th>Employee</th><th>Level</th><th>Department</th><th>Country</th><th>Hire date</th>
-            <th>Home address <TierTag n={3} /></th><th>SSN <TierTag n={4} /></th></tr></thead>
+            <th>Home address <TierTag n={2} /></th><th>SSN <TierTag n={4} /></th></tr></thead>
           <tbody>
             {loading && !data && [0, 1, 2, 3, 4, 5].map((i) => <tr key={i}><td colSpan={7}><div className="skel" style={{ height: 22 }} /></td></tr>)}
             {data?.map((r) => (
@@ -437,14 +438,14 @@ function PersonDrawer({ id, close }: { id: string; close: () => void }) {
             <section className="dsec"><h3>Employment <TierTag n={1} /></h3>
               <dl className="kv"><dt>Level</dt><dd>{p.job_level}</dd><dt>Manager</dt><dd>{p.manager_name ?? "None"}</dd>
                 <dt>Country</dt><dd>{p.country}</dd><dt>Hire date</dt><dd>{p.hire_date}</dd><dt>Work email</dt><dd>{p.work_email}</dd></dl></section>
-            <section className="dsec"><h3>Performance <TierTag n={2} /></h3>
+            <section className="dsec"><h3>Performance <TierTag n={3} /></h3>
               <dl className="kv"><dt>2026 rating</dt><dd>{ratingPill(perf?.rating)}</dd><dt>Promotions</dt><dd>{show(perf?.promotion_history)}</dd></dl>
               {perf && !masked(perf.review_text) ? <div className="quote">"{perf.review_text}"</div> : <div style={{ marginTop: 10 }}><Restricted label="Review text restricted" /></div>}
             </section>
             <section className="dsec"><h3>Compensation <TierTag n={3} /></h3>
               <dl className="kv"><dt>Base salary</dt><dd>{show(c?.base_salary, moneyFull)}</dd><dt>Bonus target</dt><dd>{show(c?.bonus_target, moneyFull)}</dd>
                 <dt>Equity grant</dt><dd>{show(c?.equity_grant, moneyFull)}</dd><dt>Total comp</dt><dd><b>{show(c?.total_comp, moneyFull)}</b></dd></dl></section>
-            <section className="dsec"><h3>Personal <TierTag n={3} /></h3>
+            <section className="dsec"><h3>Personal <TierTag n={2} /></h3>
               <dl className="kv"><dt>Home address</dt><dd>{show(p.home_address)}</dd><dt>Personal phone</dt><dd>{show(p.personal_phone)}</dd>
                 <dt>Date of birth</dt><dd>{show(p.date_of_birth)}</dd></dl></section>
             <section className="dsec"><h3>Highly restricted <TierTag n={4} /></h3>

@@ -47,7 +47,7 @@ SELECT current_user() AS user_name, glb_governance.current_persona() AS persona,
 -- COMMAND ----------
 
 -- 1. Employee directory: four tiers side by side
---    internal: name, title, department | restricted: home address, DOB | highly_restricted: SSN
+--    internal: name, title, department | confidential: home address, DOB | highly_restricted: SSN
 SELECT employee_id, full_name, job_title, dept_name, home_address, date_of_birth, ssn
 FROM glb_gold.employee_directory
 WHERE employee_id IN ('W00001','W00002','W00030','W00075','W00210','W00041')
@@ -165,7 +165,7 @@ SELECT current_user() AS user_name, glb_governance.current_persona() AS persona,
 -- COMMAND ----------
 
 -- 1. Employee directory: four tiers side by side
---    internal: name, title, department | restricted: home address, DOB | highly_restricted: SSN
+--    internal: name, title, department | confidential: home address, DOB | highly_restricted: SSN
 SELECT employee_id, full_name, job_title, dept_name, home_address, date_of_birth, ssn
 FROM glb_gold.employee_directory
 WHERE employee_id IN ('W00001','W00002','W00030','W00075','W00210','W00041')
@@ -287,7 +287,7 @@ SELECT current_user() AS user_name, glb_governance.current_persona() AS persona,
 -- COMMAND ----------
 
 -- 1. Employee directory: four tiers side by side
---    internal: name, title, department | restricted: home address, DOB | highly_restricted: SSN
+--    internal: name, title, department | confidential: home address, DOB | highly_restricted: SSN
 SELECT employee_id, full_name, job_title, dept_name, home_address, date_of_birth, ssn
 FROM glb_gold.employee_directory
 WHERE employee_id IN ('W00001','W00002','W00030','W00075','W00210','W00041')
@@ -381,7 +381,7 @@ SELECT current_user() AS user_name, glb_governance.current_persona() AS persona,
 -- COMMAND ----------
 
 -- 1. Employee directory: four tiers side by side
---    internal: name, title, department | restricted: home address, DOB | highly_restricted: SSN
+--    internal: name, title, department | confidential: home address, DOB | highly_restricted: SSN
 SELECT employee_id, full_name, job_title, dept_name, home_address, date_of_birth, ssn
 FROM glb_gold.employee_directory
 WHERE employee_id IN ('W00001','W00002','W00030','W00075','W00210','W00041')
@@ -451,13 +451,13 @@ ORDER BY test_id;
 -- COMMAND ----------
 
 -- MAGIC %md ## Scenario: copy leakage into BYOD
--- MAGIC An **HR trusted** user can see comp and home addresses, and has CREATE in the BYOD sandbox. They copy data there for a comp review. The copy's columns have **no tags**, so the catalog-level policies don't match them: an analyst reads clear salaries, and the department row filter doesn't apply.
+-- MAGIC An **HR trusted** user can see comp, and has CREATE in the BYOD sandbox. They copy data there for a comp review. The copy's columns have **no tags**, so the catalog-level policies don't match them: an analyst reads clear salaries, and the department row filter doesn't apply.
 -- MAGIC
 -- MAGIC The fix needs **no new policy**: tag the copy from its sources and the existing four policies protect it immediately.
 
 -- COMMAND ----------
 
--- Step 1: as HR trusted, copy comp + home address into BYOD
+-- Step 1: as HR trusted, copy comp into BYOD
 DELETE FROM glb_governance.persona_override WHERE user_name = current_user();
 INSERT INTO glb_governance.persona_override VALUES (current_user(), 'hr_trusted', NULL);
 -- Drop first: CREATE OR REPLACE keeps the old column tags, which would hide the leak on a re-run
@@ -465,17 +465,16 @@ DROP TABLE IF EXISTS byod.comp_review_extract;
 CREATE TABLE byod.comp_review_extract
 COMMENT 'User-made extract for a comp review (copy-leakage scenario)'
 AS
-SELECT c.employee_id, c.full_name, c.dept_id, c.dept_name, d.home_address,
+SELECT c.employee_id, c.full_name, c.dept_id, c.dept_name,
        c.base_salary, c.bonus_target, c.total_comp
-FROM tr_gold.employee_comp c
-JOIN glb_gold.employee_directory d ON d.employee_id = c.employee_id;
+FROM tr_gold.employee_comp c;
 
 -- COMMAND ----------
 
 -- Step 2: as HR analyst, read the copy (this is the leak)
 DELETE FROM glb_governance.persona_override WHERE user_name = current_user();
 INSERT INTO glb_governance.persona_override VALUES (current_user(), 'hr_analyst', NULL);
-SELECT full_name, dept_name, home_address, base_salary, bonus_target, total_comp
+SELECT full_name, dept_name, base_salary, bonus_target, total_comp
 FROM byod.comp_review_extract
 ORDER BY total_comp DESC NULLS LAST
 LIMIT 5;
@@ -575,10 +574,10 @@ ORDER BY 1;
 
 -- COMMAND ----------
 
--- Step 4: re-check as HR analyst (comp and addresses now masked by the same four policies)
+-- Step 4: re-check as HR analyst (comp now masked by the same four policies)
 DELETE FROM glb_governance.persona_override WHERE user_name = current_user();
 INSERT INTO glb_governance.persona_override VALUES (current_user(), 'hr_analyst', NULL);
-SELECT full_name, dept_name, home_address, base_salary, bonus_target, total_comp
+SELECT full_name, dept_name, base_salary, bonus_target, total_comp
 FROM byod.comp_review_extract
 ORDER BY employee_id
 LIMIT 5;
@@ -598,10 +597,6 @@ DELETE FROM glb_governance.persona_override WHERE user_name = current_user();
 INSERT INTO glb_governance.persona_override VALUES (current_user(), 'hr_analyst', NULL);
 SELECT 'hr_analyst' AS persona, 'T06a' AS test_id, 'BYOD copy: clear salaries after remediation' AS description,
        CAST(count(base_salary) AS STRING) AS observed, '0' AS expected, count(base_salary) = 0 AS pass
-  FROM byod.comp_review_extract
-UNION ALL
-SELECT 'hr_analyst', 'T06b', 'BYOD copy: clear home addresses after remediation',
-       CAST(count_if(home_address <> '****') AS STRING), '0', count_if(home_address <> '****') = 0
   FROM byod.comp_review_extract
 UNION ALL
 SELECT 'hr_analyst', 'T06c', 'BYOD copy: derived total_comp visible (caught only via lineage)',
@@ -629,7 +624,7 @@ DELETE FROM glb_governance.persona_override WHERE user_name = current_user();
 
 CREATE OR REPLACE TABLE glb_governance.demo_persona_comparison (
   persona STRING, employee_rows BIGINT, departments_visible BIGINT,
-  t2_performance_review STRING, t3_home_address STRING, t3_highest_total_comp STRING,
+  t3_performance_review STRING, t2_home_address STRING, t3_highest_total_comp STRING,
   t4_ssn STRING, t4_medical_leave STRING
 ) COMMENT 'Demo only: visibility labels per persona (no sensitive values stored)';
 

@@ -5,8 +5,8 @@
 -- MAGIC | Tier | Examples |
 -- MAGIC |---|---|
 -- MAGIC | 1 Internal | name, title, department |
--- MAGIC | 2 Confidential | performance rating, review text |
--- MAGIC | 3 Restricted | salary, home address |
+-- MAGIC | 2 Confidential | home address, date of birth, personal phone |
+-- MAGIC | 3 Restricted | performance rating, review text, salary |
 -- MAGIC | 4 Highly restricted | SSN, medical leave reason |
 -- MAGIC
 -- MAGIC Each persona cell switches persona, then runs **the same query on the whole employees table, with no WHERE clause**. Watch the row count and the masked columns change. Our people manager is **Anya Nguyen (W00030)**, Senior Manager in Finance: her reporting line is 46 people, and her own manager is Priya Nguyen, Head of Finance.
@@ -20,14 +20,14 @@ USE CATALOG mbarrett_hr_demo_aws_sandbox_catalog;
 -- COMMAND ----------
 
 -- MAGIC %md ## 1. HR analyst
--- MAGIC The default persona for anyone in HR without extra entitlements. Sees **everyone**, but only **Tier 1** data in clear.
+-- MAGIC The default persona for anyone in HR without extra entitlements. Sees **everyone**, with **Tiers 1-2** in clear (org data and personal details like home address). Performance, comp and Tier 4 stay masked.
 -- MAGIC
 -- MAGIC | Data | Tier | Sees it? |
 -- MAGIC |---|---|---|
 -- MAGIC | Name, title, department | 1 | Visible |
--- MAGIC | Performance rating | 2 | Masked (`****`) |
+-- MAGIC | Home address | 2 | Visible |
+-- MAGIC | Performance rating | 3 | Masked (`****`) |
 -- MAGIC | Base salary | 3 | Masked (NULL) |
--- MAGIC | Home address | 3 | Masked (`****`) |
 -- MAGIC | SSN | 4 | Masked (`****`) |
 -- MAGIC | Rows | | All 2,000 employees, starting with the CEO |
 
@@ -56,9 +56,10 @@ ORDER BY int(substr(e.job_level, 2)) DESC, e.full_name;
 -- MAGIC | Data | Tier | Sees it? |
 -- MAGIC |---|---|---|
 -- MAGIC | Name, title, department | 1 | Visible |
--- MAGIC | Performance rating | 2 | Visible |
+-- MAGIC | Home address | 2 | Visible |
+-- MAGIC | Performance rating | 3 | Visible |
 -- MAGIC | Base salary | 3 | Visible |
--- MAGIC | Home address | 3 | Visible |
+
 -- MAGIC | SSN | 4 | Masked (`****`) |
 -- MAGIC | Rows | | 46: Anya, her 3 managers and their 42 analysts. Nobody else in the company, including the CEO and her own manager |
 
@@ -87,9 +88,10 @@ ORDER BY int(substr(e.job_level, 2)) DESC, e.full_name;
 -- MAGIC | Data | Tier | Sees it? |
 -- MAGIC |---|---|---|
 -- MAGIC | Name, title, department | 1 | Visible |
--- MAGIC | Performance rating | 2 | Visible |
+-- MAGIC | Home address | 2 | Visible |
+-- MAGIC | Performance rating | 3 | Visible |
 -- MAGIC | Base salary | 3 | Visible (including the CEO's 2,500,000) |
--- MAGIC | Home address | 3 | Visible |
+
 -- MAGIC | SSN | 4 | Masked (`****`) |
 -- MAGIC | Rows | | All 2,000 employees, starting with the CEO |
 
@@ -118,9 +120,10 @@ ORDER BY int(substr(e.job_level, 2)) DESC, e.full_name;
 -- MAGIC | Data | Tier | Sees it? |
 -- MAGIC |---|---|---|
 -- MAGIC | Name, title, department | 1 | Visible |
--- MAGIC | Performance rating | 2 | Visible |
+-- MAGIC | Home address | 2 | Visible |
+-- MAGIC | Performance rating | 3 | Visible |
 -- MAGIC | Base salary | 3 | Visible |
--- MAGIC | Home address | 3 | Visible |
+
 -- MAGIC | SSN | 4 | Visible |
 -- MAGIC | Rows | | All 2,000 employees, starting with the CEO |
 

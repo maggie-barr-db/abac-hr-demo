@@ -23,18 +23,18 @@ Sub-domains are mirrored as schema prefixes inside one catalog: `glb_` (global),
 | glb_silver.employees | manager_id | internal |
 | glb_silver.employees | country | internal |
 | glb_silver.employees | hire_date | internal |
-| glb_silver.employees | home_address | restricted |
-| glb_silver.employees | personal_phone | restricted |
-| glb_silver.employees | date_of_birth | restricted |
-| glb_silver.employees | emergency_contact | restricted |
+| glb_silver.employees | home_address | confidential |
+| glb_silver.employees | personal_phone | confidential |
+| glb_silver.employees | date_of_birth | confidential |
+| glb_silver.employees | emergency_contact | confidential |
 | glb_silver.employees | ssn | highly_restricted |
 | glb_silver.employees | bank_routing_number | highly_restricted |
 | glb_silver.performance | employee_id | internal |
 | glb_silver.performance | dept_id | internal |
 | glb_silver.performance | review_year | internal |
-| glb_silver.performance | rating | confidential |
-| glb_silver.performance | review_text | confidential |
-| glb_silver.performance | promotion_history | confidential |
+| glb_silver.performance | rating | restricted |
+| glb_silver.performance | review_text | restricted |
+| glb_silver.performance | promotion_history | restricted |
 | glb_silver.leave_records | employee_id | internal |
 | glb_silver.leave_records | dept_id | internal |
 | glb_silver.leave_records | leave_type | internal |
@@ -66,13 +66,13 @@ Sub-domains are mirrored as schema prefixes inside one catalog: `glb_` (global),
 | ta_silver.applications | hiring_manager_id | internal |
 | ta_silver.applications | stage | internal |
 | ta_silver.applications | candidate_name | confidential |
-| ta_silver.applications | interview_notes | confidential |
-| ta_silver.applications | resume_text | confidential |
+| ta_silver.applications | interview_notes | restricted |
+| ta_silver.applications | resume_text | restricted |
 | lrn_silver.training_records | employee_id | internal |
 | lrn_silver.training_records | dept_id | internal |
 | lrn_silver.training_records | course_name | internal |
 | lrn_silver.training_records | completion_status | confidential |
-| lrn_silver.training_records | assessment_score | confidential |
+| lrn_silver.training_records | assessment_score | restricted |
 
 ## Reporting-line access (people managers)
 - A manager sees everyone below them in the manager hierarchy, at any depth, plus their own row. Their own manager and the CEO are never visible to them.

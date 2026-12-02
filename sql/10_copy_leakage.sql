@@ -2,7 +2,7 @@
 -- abac-hr-demo / 10: copy leakage into BYOD - the leak and how to detect it
 -- Templated: {{catalog}}, {{tier_tag}}, {{scope_tag}}
 --
--- Scenario: an HR trusted user (sees comp and home address in clear) copies data into
+-- Scenario: an HR trusted user (sees comp in clear) copies data into
 -- the BYOD sandbox, where they have CREATE. The copy's columns carry no tags, so the
 -- catalog-level policies don't match them: anyone who can read the copy sees clear
 -- values, and the department row filter doesn't apply either.
@@ -14,7 +14,7 @@
 -- copy automatically.
 -- ============================================================================
 
--- 1. As hr_trusted, copy comp + home address into BYOD
+-- 1. As hr_trusted, copy comp into BYOD
 DELETE FROM {{catalog}}.glb_governance.persona_override WHERE user_name = current_user();
 INSERT INTO {{catalog}}.glb_governance.persona_override VALUES (current_user(), 'hr_trusted', NULL);
 
@@ -23,19 +23,17 @@ DROP TABLE IF EXISTS {{catalog}}.byod.comp_review_extract;
 CREATE TABLE {{catalog}}.byod.comp_review_extract
 COMMENT 'User-made extract for a comp review (copy-leakage scenario)'
 AS
-SELECT c.employee_id, c.full_name, c.dept_id, c.dept_name, d.home_address,
+SELECT c.employee_id, c.full_name, c.dept_id, c.dept_name,
        c.base_salary, c.bonus_target, c.total_comp
-FROM {{catalog}}.tr_gold.employee_comp c
-JOIN {{catalog}}.glb_gold.employee_directory d ON d.employee_id = c.employee_id;
+FROM {{catalog}}.tr_gold.employee_comp c;
 
--- 2. As hr_analyst, read the copy: clear comp and addresses = the leak
+-- 2. As hr_analyst, read the copy: clear comp = the leak
 DELETE FROM {{catalog}}.glb_governance.persona_override WHERE user_name = current_user();
 INSERT INTO {{catalog}}.glb_governance.persona_override VALUES (current_user(), 'hr_analyst', NULL);
 
 SELECT 'hr_analyst reads BYOD copy' AS check_name,
        count(*)                       AS rows_visible,
        count_if(base_salary IS NOT NULL)  AS clear_salaries,
-       count_if(home_address <> '****')   AS clear_addresses,
        max(total_comp)                    AS max_total_comp
 FROM {{catalog}}.byod.comp_review_extract;
 

@@ -125,12 +125,12 @@ for name, w in cols:
 rows = [
     ("internal", "Tier 1\nInternal",
      "Name, job title, department, job level,\ncountry, hire date, work email, employee ID,\nleave type, course name",
-     "Everyone in HR"),
+     "Anyone at the company granted the table"),
     ("confidential", "Tier 2\nConfidential",
-     "Performance rating, review text, promotion\nhistory, leave balance, training scores,\ncandidate name, interview notes, resume text",
-     "People managers (own line only)\nHR trusted (HRBP)\nER / Legal / Benefits"),
+     "Home address, date of birth, personal phone,\nemergency contact, leave balance, training\ncompletion, candidate name",
+     "Everyone in HR\n(people managers: own line only)"),
     ("restricted", "Tier 3\nRestricted",
-     "Base salary, bonus target, equity grant,\ncomp grade, home address, date of birth,\npersonal phone, emergency contact",
+     "Performance rating, review text, promotion\nhistory, base salary, bonus, equity, comp grade,\ninterview notes, resume text, training scores",
      "People managers (own line only)\nHR trusted (HRBP)\nER / Legal / Benefits"),
     ("highly_restricted", "Tier 4\nHighly restricted",
      "SSN, bank routing number, medical leave\nreason, ADA accommodation, background\ncheck result, ER investigation notes",
@@ -156,8 +156,8 @@ for value, tier, examples, who in rows:
     text(x + 20, y + (rh - n * 18 * 1.25) / 2, who, 18, NAVY)
     y += rh
 
-text(tx, y + 24, "HR analysts (the default persona) see Tier 1 only. Masked text comes back as ****, masked numbers and "
-     "dates as NULL,\nso sums, averages and filters on masked columns return nothing.", 17, SLATE)
+text(tx, y + 24, "Non-HR employees (the default persona) see Tier 1 only; HR analysts see Tiers 1 and 2.\n"
+     "Masked text comes back as ****, masked numbers and dates as NULL, so sums, averages and filters on masked columns return nothing.", 17, SLATE)
 
 # ============================================================================ frame 2: tags -> policies -> functions
 FX, FY = 1700, 0
@@ -187,11 +187,11 @@ text(bx, top, "2  Columns tagged in the catalog", 24, LAVA, font=FONT_HAND)
 text(bx, top + 34, "glb, tr, ta, lrn schemas (bronze / silver / gold)", 16, SLATE)
 rect(bx, top + 70, bw, 690, WHITE, NAVY, dashed=True)
 tables = [
-    ("glb_silver.employees", [("full_name", "internal"), ("home_address", "restricted"), ("ssn", "highly_restricted")]),
-    ("glb_silver.performance", [("rating", "confidential"), ("review_text", "confidential")]),
+    ("glb_silver.employees", [("full_name", "internal"), ("home_address", "confidential"), ("ssn", "highly_restricted")]),
+    ("glb_silver.performance", [("rating", "restricted"), ("review_text", "restricted")]),
     ("tr_silver.compensation", [("base_salary", "restricted"), ("equity_grant", "restricted")]),
-    ("ta_silver.applications", [("interview_notes", "confidential")]),
-    ("lrn_silver.training_records", [("assessment_score", "confidential")]),
+    ("ta_silver.applications", [("interview_notes", "restricted")]),
+    ("lrn_silver.training_records", [("assessment_score", "restricted")]),
 ]
 y = top + 90
 for tname, colset in tables:
@@ -224,7 +224,7 @@ dx, dw = FX + 1590, 400
 text(dx, top, "4  Functions hold the logic", 24, LAVA, font=FONT_HAND)
 text(dx, top + 34, "glb_governance schema (untagged)", 16, SLATE)
 funcs = [
-    ("mask_confidential(val)", "clear for manager, trusted, ER"),
+    ("mask_confidential(val)", "clear for HR analyst and up"),
     ("mask_restricted(val)", "clear for manager, trusted, ER"),
     ("mask_highly_restricted(val)", "clear for ER / Legal only"),
     ("rf_reporting_line(emp)", "managers: own line only"),
@@ -240,7 +240,7 @@ pyy = top + 640
 rect(dx, pyy, dw, 230, NAVY, NAVY)
 text(dx + 18, pyy + 16, "current_persona()", 18, WHITE, font=FONT_CODE)
 text(dx + 18, pyy + 56, "1. HR-DBX-ER-LEGAL group  ->  er_legal\n2. HR-DBX-TRUSTED group  ->  hr_trusted\n"
-     "3. has a report in reporting_closure\n     ->  people_manager\n4. otherwise  ->  hr_analyst", 15, WHITE)
+     "3. has a report in reporting_closure\n     ->  people_manager\n4. HR-DBX-HR group  ->  hr_analyst\n5. otherwise  ->  employee", 15, WHITE)
 text(dx + 18, pyy + 196, "most privilege wins", 14, "#b9c8cd")
 arrow(dx + dw / 2, top + 70 + 3 * 140 + 112, dx + dw / 2, pyy, VIOLET, label=None)
 text(dx + dw / 2 + 12, pyy - 24, "every function asks", 14, SLATE)

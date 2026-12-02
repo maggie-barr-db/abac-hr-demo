@@ -8,10 +8,10 @@
 --
 -- Tier assignments:
 --   internal          names, titles, work email, department, manager, country, IDs
---   confidential      performance, interview notes, resumes, candidate names,
---                     leave balance, training completion and scores
---   restricted        comp (base, bonus, equity, grade), home address, personal
---                     phone, date of birth, emergency contact
+--   confidential      personal details: home address, personal phone, date of birth,
+--                     emergency contact, candidate names, leave balance, training completion
+--   restricted        performance (rating, review text, promotion history), comp (base,
+--                     bonus, equity, grade), interview notes, resumes, assessment scores
 --   highly_restricted SSN, bank routing number, medical/FMLA reason, ADA
 --                     accommodation, ER case type, investigation notes, background checks
 -- Bronze is tagged too: raw extracts hold the same sensitive data.
@@ -54,10 +54,10 @@ ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN dept_id SET TAGS ('{{t
 ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN manager_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN country SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN hire_date SET TAGS ('{{tier_tag}}' = 'internal');
-ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN home_address SET TAGS ('{{tier_tag}}' = 'restricted');
-ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN personal_phone SET TAGS ('{{tier_tag}}' = 'restricted');
-ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN date_of_birth SET TAGS ('{{tier_tag}}' = 'restricted');
-ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN emergency_contact SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN home_address SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN personal_phone SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN date_of_birth SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN emergency_contact SET TAGS ('{{tier_tag}}' = 'confidential');
 ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN ssn SET TAGS ('{{tier_tag}}' = 'highly_restricted');
 ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN bank_routing_number SET TAGS ('{{tier_tag}}' = 'highly_restricted');
 ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN employee_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
@@ -66,9 +66,9 @@ ALTER TABLE {{catalog}}.glb_silver.employees ALTER COLUMN employee_id SET TAGS (
 ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN employee_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN dept_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN review_year SET TAGS ('{{tier_tag}}' = 'internal');
-ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN rating SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN review_text SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN promotion_history SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN rating SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN review_text SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN promotion_history SET TAGS ('{{tier_tag}}' = 'restricted');
 ALTER TABLE {{catalog}}.glb_silver.performance ALTER COLUMN employee_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
 
 -- glb_silver.leave_records
@@ -115,8 +115,8 @@ ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN dept_id SET TAGS ('{
 ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN hiring_manager_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN stage SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN candidate_name SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN interview_notes SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN resume_text SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN interview_notes SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN resume_text SET TAGS ('{{tier_tag}}' = 'restricted');
 ALTER TABLE {{catalog}}.ta_silver.applications ALTER COLUMN hiring_manager_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
 
 -- lrn_silver.training_records
@@ -124,7 +124,7 @@ ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN employee_id SET
 ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN dept_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN course_name SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN completion_status SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN assessment_score SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN assessment_score SET TAGS ('{{tier_tag}}' = 'restricted');
 ALTER TABLE {{catalog}}.lrn_silver.training_records ALTER COLUMN employee_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
 
 -- glb_bronze.hris_supervisory_orgs_raw
@@ -144,10 +144,10 @@ ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN org_id SET TAGS
 ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN manager_worker_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN country SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN hire_date SET TAGS ('{{tier_tag}}' = 'internal');
-ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN home_address SET TAGS ('{{tier_tag}}' = 'restricted');
-ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN personal_phone SET TAGS ('{{tier_tag}}' = 'restricted');
-ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN date_of_birth SET TAGS ('{{tier_tag}}' = 'restricted');
-ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN emergency_contact SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN home_address SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN personal_phone SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN date_of_birth SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN emergency_contact SET TAGS ('{{tier_tag}}' = 'confidential');
 ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN ssn SET TAGS ('{{tier_tag}}' = 'highly_restricted');
 ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN bank_routing_number SET TAGS ('{{tier_tag}}' = 'highly_restricted');
 ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN worker_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
@@ -156,9 +156,9 @@ ALTER TABLE {{catalog}}.glb_bronze.hris_workers_raw ALTER COLUMN worker_id SET T
 ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN worker_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN org_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN review_year SET TAGS ('{{tier_tag}}' = 'internal');
-ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN rating SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN review_text SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN promotion_history SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN rating SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN review_text SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN promotion_history SET TAGS ('{{tier_tag}}' = 'restricted');
 ALTER TABLE {{catalog}}.glb_bronze.hris_performance_raw ALTER COLUMN worker_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
 
 -- glb_bronze.hris_leave_raw
@@ -205,8 +205,8 @@ ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN org_id SET T
 ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN hiring_manager_worker_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN stage SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN candidate_name SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN interview_notes SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN resume_text SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN interview_notes SET TAGS ('{{tier_tag}}' = 'restricted');
+ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN resume_text SET TAGS ('{{tier_tag}}' = 'restricted');
 ALTER TABLE {{catalog}}.ta_bronze.ats_applications_raw ALTER COLUMN hiring_manager_worker_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
 
 -- lrn_bronze.lms_training_raw
@@ -214,7 +214,7 @@ ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN worker_id SET T
 ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN org_id SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN course_name SET TAGS ('{{tier_tag}}' = 'internal');
 ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN completion_status SET TAGS ('{{tier_tag}}' = 'confidential');
-ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN assessment_score SET TAGS ('{{tier_tag}}' = 'confidential');
+ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN assessment_score SET TAGS ('{{tier_tag}}' = 'restricted');
 ALTER TABLE {{catalog}}.lrn_bronze.lms_training_raw ALTER COLUMN worker_id SET TAGS ('{{scope_tag}}' = 'reporting_line');
 
 -- Reset the pipeline persona set in 02_bronze.sql
